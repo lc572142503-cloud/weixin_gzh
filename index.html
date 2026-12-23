@@ -3,70 +3,45 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>微排 Studio · 公众号排版助手</title>
+  <title>微排 Studio v2 · 微信公众号排版与一键导入助手</title>
   <style>
-    /* ================= 基础变量与重置 ================= */
     :root {
-      --bg-app: #F5F7FA;
-      --bg-panel: #FFFFFF;
-      --bg-subtle: #F8FAFC;
-      --border: #E5E7EB;
-      --border-strong: #D1D5DB;
-      --text-main: #111827;
-      --text-secondary: #4B5563;
-      --text-muted: #9CA3AF;
-      --wechat: #07C160;
-      --wechat-hover: #06AD56;
-      --wechat-soft: #E8F8EE;
-      --danger: #EF4444;
-      --danger-soft: #FEF2F2;
-      --warning: #D97706;
-      --warning-soft: #FFFBEB;
-      --radius-sm: 6px;
-      --radius-md: 10px;
-      --radius-lg: 14px;
-      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
-      --shadow-md: 0 4px 16px rgba(15, 23, 42, 0.08);
-      --shadow-phone: 0 18px 45px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
-      --font-sans: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
-      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      --bg: #f3f5f9;
+      --panel: #ffffff;
+      --border: #e2e8f0;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #07c160;
+      --primary-hover: #06ad56;
+      --accent: #3b82f6;
+      --accent-soft: #eff6ff;
+      --theme-color: #2f76bc;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 23, 42, 0.06);
     }
 
-    * {
-      box-sizing: border-box;
+    * { box-sizing: border-box; }
+    html, body {
       margin: 0;
       padding: 0;
-    }
-
-    html, body {
       height: 100%;
-      font-family: var(--font-sans);
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      -webkit-font-smoothing: antialiased;
-    }
-
-    body {
-      display: flex;
-      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
       overflow: hidden;
     }
 
-    button, select, input, textarea {
-      font-family: inherit;
-    }
-
-    /* ================= 顶部导航栏 ================= */
-    .app-header {
+    /* 顶部导航栏 */
+    .topbar {
       height: 60px;
-      background: var(--bg-panel);
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 0 18px;
+      padding: 0 20px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      flex-shrink: 0;
+      position: relative;
       z-index: 20;
     }
 
@@ -74,1435 +49,1076 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 16px;
+      white-space: nowrap;
     }
 
     .brand-logo {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 9px;
-      background: linear-gradient(135deg, #07C160 0%, #059669 100%);
+      background: linear-gradient(135deg, #07c160, #10b981);
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
       box-shadow: 0 2px 8px rgba(7, 193, 96, 0.28);
     }
 
-    .brand-text {
-      display: flex;
-      flex-direction: column;
-      line-height: 1.2;
-    }
-
-    .brand-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-main);
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
+    .brand-badge {
       font-size: 11px;
-      color: var(--text-muted);
+      background: #ecfdf5;
+      color: #059669;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 600;
     }
 
-    /* 模式切换 Tabs */
-    .mode-switcher {
+    .mode-switch {
       display: inline-flex;
-      background: #F1F5F9;
+      background: #f1f5f9;
       padding: 3px;
       border-radius: 10px;
-      border: 1px solid #E2E8F0;
+      border: 1px solid var(--border);
     }
 
-    .mode-tab {
+    .mode-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      font-size: 13px;
-      font-weight: 600;
       padding: 6px 14px;
       border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       transition: all 0.18s ease;
     }
 
-    .mode-tab:hover {
-      color: var(--text-main);
+    .mode-btn.active {
+      background: #fff;
+      color: var(--text);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
     }
 
-    .mode-tab.active {
-      background: var(--bg-panel);
-      color: var(--text-main);
-      box-shadow: var(--shadow-sm);
-    }
-
-    /* 顶部右侧工具按钮 */
-    .header-actions {
+    .actions {
       display: flex;
       align-items: center;
       gap: 8px;
-      flex-wrap: wrap;
     }
 
     .btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 8px 13px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
       display: inline-flex;
       align-items: center;
-      justify-content: center;
       gap: 6px;
-      height: 36px;
-      padding: 0 13px;
-      border-radius: 8px;
-      font-size: 13px;
-      font-weight: 500;
-      cursor: pointer;
-      border: 1px solid var(--border);
-      background: var(--bg-panel);
-      color: var(--text-secondary);
       transition: all 0.15s ease;
       white-space: nowrap;
     }
 
     .btn:hover {
-      background: var(--bg-subtle);
-      color: var(--text-main);
-      border-color: var(--border-strong);
+      background: #f8fafc;
+      border-color: #cbd5e1;
     }
 
-    .btn:active {
-      transform: translateY(1px);
+    .btn-upload {
+      background: var(--accent-soft);
+      border-color: #bfdbfe;
+      color: #1d4ed8;
+    }
+
+    .btn-upload:hover {
+      background: #dbeafe;
+      border-color: #93c5fd;
     }
 
     .btn-primary {
-      background: var(--wechat);
-      border-color: var(--wechat);
-      color: #FFFFFF;
-      font-weight: 600;
-      padding: 0 16px;
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
       box-shadow: 0 2px 8px rgba(7, 193, 96, 0.25);
     }
 
     .btn-primary:hover {
-      background: var(--wechat-hover);
-      border-color: var(--wechat-hover);
-      color: #FFFFFF;
+      background: var(--primary-hover);
+      border-color: var(--primary-hover);
     }
 
-    .btn-sm {
-      height: 30px;
-      padding: 0 10px;
-      font-size: 12px;
-      border-radius: 6px;
-    }
-
-    /* ================= 主体分栏工作区 ================= */
+    /* 主工作区 */
     .workspace {
-      flex: 1;
-      display: flex;
-      min-height: 0;
-      overflow: hidden;
+      height: calc(100vh - 60px);
+      display: grid;
+      grid-template-columns: 1fr 480px;
+      gap: 0;
+    }
+
+    @media (max-width: 980px) {
+      .workspace {
+        grid-template-columns: 1fr 1fr;
+      }
     }
 
     /* 左侧编辑区 */
     .editor-pane {
-      width: 46%;
-      min-width: 360px;
-      background: var(--bg-panel);
-      border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      min-height: 0;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      min-width: 0;
+      height: 100%;
     }
 
-    .pane-toolbar {
-      min-height: 46px;
-      padding: 8px 14px;
+    .subbar {
+      padding: 10px 16px;
       border-bottom: 1px solid var(--border);
-      background: var(--bg-subtle);
+      background: #fafbfc;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    .subbar-left, .subbar-right {
+      display: flex;
+      align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .toolbar-group {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .tool-btn {
-      height: 28px;
-      padding: 0 8px;
-      border-radius: 6px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-size: 12px;
-      font-weight: 500;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      transition: all 0.14s ease;
-    }
-
-    .tool-btn:hover {
-      background: #E2E8F0;
-      color: var(--text-main);
-    }
-
-    .tool-divider {
-      width: 1px;
-      height: 16px;
-      background: var(--border-strong);
-      margin: 0 4px;
-    }
-
-    .editor-textarea {
-      flex: 1;
-      width: 100%;
-      border: none;
-      outline: none;
-      resize: none;
-      padding: 18px 20px;
-      font-size: 14px;
-      line-height: 1.7;
-      color: var(--text-main);
-      background: var(--bg-panel);
-      overflow-y: auto;
-    }
-
-    .editor-textarea.code-font {
-      font-family: var(--font-mono);
-      font-size: 13px;
-      line-height: 1.6;
-      background: #FCFDFE;
-    }
-
-    .editor-footer {
-      height: 36px;
-      padding: 0 16px;
-      border-top: 1px solid var(--border);
-      background: var(--bg-subtle);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .status-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 500;
-    }
-
-    .status-badge.ok {
-      background: var(--wechat-soft);
-      color: #059669;
-    }
-
-    .status-badge.warn {
-      background: var(--warning-soft);
-      color: var(--warning);
-    }
-
-    /* 右侧预览与样式控制区 */
-    .preview-pane {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-      min-height: 0;
-      background: var(--bg-app);
-    }
-
-    .style-bar {
-      padding: 10px 18px;
-      background: var(--bg-panel);
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      flex-shrink: 0;
-    }
-
-    .style-controls {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .control-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    .control-select {
-      height: 30px;
-      padding: 0 8px;
-      border-radius: 6px;
+    .select-input {
       border: 1px solid var(--border);
-      background: var(--bg-panel);
-      color: var(--text-main);
-      font-size: 12px;
+      border-radius: 7px;
+      padding: 5px 8px;
+      font-size: 12.5px;
+      background: #fff;
+      color: var(--text);
       outline: none;
-      cursor: pointer;
     }
 
-    .control-select:focus {
-      border-color: var(--wechat);
-    }
-
-    .color-picker-wrap {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-
-    .color-input {
+    .color-picker {
       width: 26px;
       height: 26px;
       border: 1px solid var(--border);
       border-radius: 6px;
-      padding: 2px;
-      background: #FFFFFF;
+      padding: 1px;
+      background: #fff;
       cursor: pointer;
     }
 
-    .swatch {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2px solid #FFFFFF;
-      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+    /* 拖拽上传引导条 */
+    .drop-banner {
+      margin: 12px 16px 0;
+      padding: 12px 16px;
+      border: 1.5px dashed #93c5fd;
+      background: #f8fbff;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
       cursor: pointer;
-      transition: transform 0.12s ease;
+      transition: all 0.18s ease;
     }
 
-    .swatch:hover {
-      transform: scale(1.15);
+    .drop-banner:hover {
+      background: #eff6ff;
+      border-color: #3b82f6;
     }
 
-    .width-toggle {
-      display: inline-flex;
-      background: #F1F5F9;
-      padding: 2px;
-      border-radius: 7px;
-      border: 1px solid #E2E8F0;
+    .drop-banner-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: #1e40af;
     }
 
-    .width-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-secondary);
+    .drop-banner-sub {
       font-size: 12px;
-      padding: 4px 10px;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: all 0.15s ease;
+      color: #64748b;
+      margin-top: 2px;
     }
 
-    .width-btn.active {
-      background: var(--bg-panel);
-      color: var(--text-main);
-      font-weight: 600;
-      box-shadow: var(--shadow-sm);
+    .file-status {
+      display: none;
+      margin: 12px 16px 0;
+      padding: 12px 14px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+      color: #166534;
     }
 
-    /* 手机模拟画布区域 */
+    .file-status.show {
+      display: flex;
+    }
+
+    .editor-wrap {
+      flex: 1;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      padding: 12px 16px 16px;
+      min-height: 0;
+    }
+
+    #codeInput {
+      flex: 1;
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #1e293b;
+      background: #fcfdff;
+      resize: none;
+      outline: none;
+    }
+
+    #codeInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+    }
+
+    /* 大文件防卡顿卡片 */
+    .large-file-card {
+      display: none;
+      flex: 1;
+      border: 1px solid #dbeafe;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .large-file-card.show {
+      display: flex;
+    }
+
+    .large-file-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: #dbeafe;
+      color: #1d4ed8;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 26px;
+    }
+
+    /* 右侧预览区 */
+    .preview-pane {
+      display: flex;
+      flex-direction: column;
+      background: #eef2f7;
+      height: 100%;
+      min-width: 0;
+    }
+
     .preview-stage {
       flex: 1;
       overflow-y: auto;
-      padding: 24px 16px 40px;
+      padding: 20px 16px 36px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
     }
 
     .phone-frame {
-      width: 375px;
+      width: 390px;
       max-width: 100%;
-      background: #FFFFFF;
-      border-radius: 26px;
-      box-shadow: var(--shadow-phone);
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, 0.12), 0 0 0 1px rgba(15, 23, 42, 0.06);
       overflow: hidden;
-      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-      border: 6px solid #1E293B;
+      transition: width 0.2s ease, border-radius 0.2s ease;
     }
 
     .phone-frame.wide {
-      width: 540px;
-      border-radius: 16px;
-      border-width: 1px;
-      border-color: var(--border-strong);
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
     }
 
-    .wechat-topbar {
+    .phone-header {
       height: 44px;
-      background: #F7F7F7;
-      border-bottom: 1px solid #EAEAEA;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 14px;
-      color: #111827;
-      font-size: 14px;
-      font-weight: 600;
-      user-select: none;
-    }
-
-    .wechat-topbar-icon {
-      width: 24px;
+      background: #f7f7f7;
+      border-bottom: 1px solid #ececec;
       display: flex;
       align-items: center;
       justify-content: center;
-      color: #374151;
+      font-size: 13px;
+      font-weight: 600;
+      color: #475569;
+      position: relative;
     }
 
-    .preview-viewport {
-      padding: 18px 16px 36px;
-      background: #FFFFFF;
-      min-height: 540px;
+    .phone-header::before {
+      content: "9:41";
+      position: absolute;
+      left: 16px;
+      font-size: 12px;
+      color: #64748b;
+    }
+
+    .phone-content {
+      padding: 12px 10px 24px;
+      min-height: 560px;
+      background: #ffffff;
       word-wrap: break-word;
-      overflow-wrap: break-word;
+      overflow-x: hidden;
     }
 
-    /* ================= 弹窗 Modal ================= */
-    .modal-backdrop {
+    .phone-content[contenteditable="true"] {
+      outline: 2px dashed #3b82f6;
+      outline-offset: -4px;
+    }
+
+    /* 全屏拖拽遮罩 */
+    .global-drop-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.48);
-      backdrop-filter: blur(3px);
+      background: rgba(29, 78, 216, 0.16);
+      backdrop-filter: blur(4px);
+      z-index: 999;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
-      z-index: 100;
+      padding: 24px;
     }
 
-    .modal-backdrop.open {
+    .global-drop-overlay.active {
       display: flex;
     }
 
-    .modal-card {
-      width: 100%;
-      max-width: 680px;
-      max-height: 88vh;
-      background: var(--bg-panel);
-      border-radius: var(--radius-lg);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.22);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
+    .global-drop-box {
+      background: #ffffff;
+      border: 2.5px dashed #2563eb;
+      border-radius: 20px;
+      padding: 44px 56px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.22);
+      pointer-events: none;
     }
 
-    .modal-header {
-      padding: 16px 20px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .global-drop-box h2 {
+      margin: 12px 0 6px;
+      font-size: 20px;
+      color: #1e3a8a;
     }
 
-    .modal-title {
-      font-size: 16px;
-      font-weight: 700;
-      color: var(--text-main);
+    .global-drop-box p {
+      margin: 0;
+      font-size: 14px;
+      color: #64748b;
     }
 
-    .modal-close {
-      width: 30px;
-      height: 30px;
-      border: none;
-      background: transparent;
-      border-radius: 6px;
-      color: var(--text-secondary);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .modal-close:hover {
-      background: #F1F5F9;
-      color: var(--text-main);
-    }
-
-    .modal-body {
-      padding: 18px 20px 22px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .prompt-box {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      overflow: hidden;
-    }
-
-    .prompt-box-header {
-      padding: 10px 14px;
-      background: #FFFFFF;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .prompt-box-title {
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-main);
-    }
-
-    .prompt-box-content {
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.65;
-      color: var(--text-secondary);
-      white-space: pre-wrap;
-      user-select: all;
-    }
-
-    /* ================= Toast 提示 ================= */
-    .toast-container {
+    /* 提示弹窗 & Toast */
+    .toast {
       position: fixed;
-      top: 72px;
+      top: 74px;
       left: 50%;
-      transform: translateX(-50%) translateY(-16px);
-      background: #111827;
-      color: #FFFFFF;
+      transform: translateX(-50%) translateY(-10px);
+      background: #0f172a;
+      color: #fff;
       padding: 10px 18px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 500;
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.2);
-      display: flex;
-      align-items: center;
-      gap: 8px;
       opacity: 0;
       pointer-events: none;
       transition: all 0.22s ease;
-      z-index: 200;
+      z-index: 1000;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
     }
 
-    .toast-container.show {
+    .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
-    .hidden {
-      display: none !important;
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.45);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 900;
+      padding: 16px;
     }
 
-    /* ================= 响应式适配 ================= */
-    @media (max-width: 960px) {
-      body {
-        overflow: auto;
-      }
-      .app-header {
-        height: auto;
-        padding: 10px 14px;
-        flex-wrap: wrap;
-      }
-      .workspace {
-        flex-direction: column;
-        overflow: visible;
-      }
-      .editor-pane {
-        width: 100%;
-        min-width: 0;
-        height: 460px;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-      }
-      .preview-pane {
-        min-height: 620px;
-      }
-      .brand-sub {
-        display: none;
-      }
+    .modal-backdrop.show {
+      display: flex;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 560px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.25);
+      overflow: hidden;
+    }
+
+    .modal-head {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-height: 75vh;
+      overflow-y: auto;
+    }
+
+    .prompt-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #334155;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
     }
   </style>
 </head>
 <body>
-  <!-- ================= 顶部导航栏 ================= -->
-  <header class="app-header">
+
+  <!-- 隐藏文件选择器 -->
+  <input type="file" id="fileInput" accept=".html,.htm,.md,.markdown,.txt" style="display: none;" />
+
+  <!-- 全屏拖拽上传遮罩 -->
+  <div class="global-drop-overlay" id="globalDropOverlay">
+    <div class="global-drop-box">
+      <div style="font-size: 46px;">📂</div>
+      <h2>松开鼠标，立即导入文件</h2>
+      <p>支持直接拖入 .html / .htm / .md / .txt 文件，自动识别模式并生成公众号预览</p>
+    </div>
+  </div>
+
+  <!-- 顶部栏 -->
+  <header class="topbar">
     <div class="brand">
-      <div class="brand-logo" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 6h16M4 12h10M4 18h14" />
-          <circle cx="19" cy="12" r="2.2" fill="currentColor" stroke="none" />
-        </svg>
-      </div>
-      <div class="brand-text">
-        <span class="brand-title">微排 Studio</span>
-        <span class="brand-sub">本地离线 · 公众号排版助手</span>
-      </div>
+      <div class="brand-logo">微</div>
+      <span>微排 Studio</span>
+      <span class="brand-badge">v2.0 拖拽上传版</span>
     </div>
 
-    <div class="mode-switcher" role="tablist" aria-label="排版模式">
-      <button id="tab-markdown" class="mode-tab active" role="tab" aria-selected="true" onclick="switchMode('markdown')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z"/><path d="M7 15V9l3 3 3-3v6M17 9v6"/></svg>
-        Markdown 模式
-      </button>
-      <button id="tab-html" class="mode-tab" role="tab" aria-selected="false" onclick="switchMode('html')">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-        HTML 代码模式
-      </button>
+    <div class="mode-switch">
+      <button class="mode-btn active" id="btnModeHtml" onclick="setMode('html')">HTML 代码模式</button>
+      <button class="mode-btn" id="btnModeMd" onclick="setMode('md')">Markdown 模板模式</button>
     </div>
 
-    <div class="header-actions">
-      <button class="btn" onclick="openPromptModal()" title="查看给其他 AI 的提示词">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-        AI 提示词模板
-      </button>
-      <button class="btn" onclick="resetSample()" title="恢复默认示例内容">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-        重置示例
-      </button>
-      <button class="btn" onclick="exportHtmlFile()" title="导出为独立 HTML 文件">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        导出 HTML
-      </button>
-      <button class="btn btn-primary" onclick="copyForWeChat()">
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        一键复制到公众号
-      </button>
+    <div class="actions">
+      <button class="btn btn-upload" onclick="triggerFileUpload()">📂 上传 HTML / MD</button>
+      <button class="btn" onclick="openPromptModal()">✨ AI 提示词</button>
+      <button class="btn" onclick="exportHtmlFile()">💾 导出 HTML</button>
+      <button class="btn btn-primary" onclick="copyToWechat()">📋 一键复制到公众号</button>
     </div>
   </header>
 
-  <!-- ================= 主工作区 ================= -->
+  <!-- 主工作区 -->
   <main class="workspace">
-    <!-- 左侧编辑器面板 -->
+    <!-- 左侧编辑/上传区 -->
     <section class="editor-pane">
-      <!-- Markdown 工具栏 -->
-      <div id="md-toolbar" class="pane-toolbar">
-        <div class="toolbar-group">
-          <button class="tool-btn" onclick="insertMd('# ', '')" title="一级标题">H1</button>
-          <button class="tool-btn" onclick="insertMd('## ', '')" title="二级标题">H2</button>
-          <button class="tool-btn" onclick="insertMd('**', '**')" title="加粗"><b>B</b></button>
-          <button class="tool-btn" onclick="insertMd('> ', '')" title="引用块">引用</button>
-          <span class="tool-divider"></span>
-          <button class="tool-btn" onclick="insertMd(':::card\n重点提示内容写在这里\n:::\n', '')" title="插入重点卡片">重点卡片</button>
-          <button class="tool-btn" onclick="insertMd('\n---\n', '')" title="分割线">分割线</button>
-          <button class="tool-btn" onclick="insertMd('![在这里填写配图说明](占位)\n', '')" title="插入图片占位框">图片占位</button>
+      <div class="subbar">
+        <div class="subbar-left" id="mdControls" style="display: none;">
+          <span>主题：</span>
+          <select class="select-input" id="themeSelect" onchange="renderPreview()">
+            <option value="tech">简约科技蓝</option>
+            <option value="warm">知性暖棕</option>
+            <option value="academic">清冷学术灰</option>
+            <option value="peach">活力蜜桃橙</option>
+            <option value="gold">深邃黑金</option>
+          </select>
+          <span>主色：</span>
+          <input type="color" class="color-picker" id="colorPicker" value="#2f76bc" onchange="renderPreview()" />
         </div>
-        <button class="tool-btn" style="color: #EF4444;" onclick="clearCurrentEditor()">清空</button>
+        <div class="subbar-left" id="htmlControls">
+          <span>支持直接拖入桌面 HTML 文件，自动提取正文与内嵌图片</span>
+        </div>
+        <div class="subbar-right">
+          <button class="btn" style="padding: 4px 9px; font-size: 12px;" onclick="loadSample()">加载示例</button>
+          <button class="btn" style="padding: 4px 9px; font-size: 12px;" onclick="clearEditor()">清空</button>
+        </div>
       </div>
 
-      <!-- HTML 工具栏 -->
-      <div id="html-toolbar" class="pane-toolbar hidden">
-        <div class="toolbar-group">
-          <button class="btn btn-sm" onclick="loadHtmlSample()">载入 HTML 模板示例</button>
-          <button class="tool-btn" style="color: #EF4444;" onclick="clearCurrentEditor()">清空代码</button>
+      <!-- 快捷上传/拖拽条 -->
+      <div class="drop-banner" id="dropBanner" onclick="triggerFileUpload()">
+        <div class="drop-banner-text">
+          <span style="font-size: 22px;">⬆️</span>
+          <div>
+            <strong>点击选择文件，或直接从桌面把 HTML / MD 文件拖到这里</strong>
+            <div class="drop-banner-sub">拖入 .html 自动进入 HTML 模式并渲染预览；拖入 .md 自动套用公众号模板</div>
+          </div>
         </div>
-        <span id="html-syntax-badge" class="status-badge ok">微信样式兼容</span>
+        <span class="btn btn-upload" style="padding: 5px 10px; font-size: 12px;">选择文件</span>
       </div>
 
-      <!-- Markdown 文本域 -->
-      <textarea
-        id="md-input"
-        class="editor-textarea"
-        placeholder="在这里输入或粘贴 Markdown 正文，右侧将实时生成微信兼容排版..."
-        spellcheck="false"
-      ></textarea>
+      <!-- 已上传文件状态条 -->
+      <div class="file-status" id="fileStatus">
+        <div>
+          <strong id="fileStatusName">已导入文件</strong>
+          <span id="fileStatusMeta" style="margin-left: 8px; font-size: 12px; opacity: 0.85;"></span>
+        </div>
+        <div style="display: flex; gap: 6px;">
+          <button class="btn" style="padding: 4px 9px; font-size: 12px;" onclick="triggerFileUpload()">换一个文件</button>
+        </div>
+      </div>
 
-      <!-- HTML 文本域 -->
-      <textarea
-        id="html-input"
-        class="editor-textarea code-font hidden"
-        placeholder="在这里粘贴由 AI 生成的微信公众号行内样式 HTML 代码片段（建议外层使用 <section>）..."
-        spellcheck="false"
-      ></textarea>
+      <!-- 代码输入框 / 大文件防卡顿视图 -->
+      <div class="editor-wrap">
+        <textarea id="codeInput" placeholder="在这里粘贴代码，或者直接把桌面上的 .html / .md 文件拖进窗口任意位置..."></textarea>
 
-      <!-- 底部统计栏 -->
-      <div class="editor-footer">
-        <span id="editor-stats">字数：0 · 预计阅读 1 分钟</span>
-        <span>数据自动保存在本地浏览器</span>
+        <div class="large-file-card" id="largeFileCard">
+          <div class="large-file-icon">🖼️</div>
+          <h3 style="margin: 0; font-size: 16px; color: #0f172a;">已成功导入含高清图片的完整 HTML 文件</h3>
+          <p id="largeFileDesc" style="margin: 0; font-size: 13px; color: #64748b; max-width: 380px; line-height: 1.6;">
+            文件体积较大，已自动开启防卡顿保护模式。右侧已实时渲染完整排版，你可以直接微调文字或点击右上角「一键复制到公众号」。
+          </p>
+          <div style="display: flex; gap: 10px; margin-top: 8px;">
+            <button class="btn btn-primary" onclick="copyToWechat()">📋 立即复制到公众号</button>
+            <button class="btn" onclick="forceShowRawCode()">查看/编辑源码</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 右侧预览与样式区 -->
+    <!-- 右侧预览区 -->
     <section class="preview-pane">
-      <!-- 样式控制栏 -->
-      <div class="style-bar">
-        <!-- Markdown 模式专属样式控制 -->
-        <div id="md-style-controls" class="style-controls">
-          <label class="control-item">
-            主题
-            <select id="theme-select" class="control-select" onchange="onThemeChange()">
-              <option value="business-blue">商务极简蓝</option>
-              <option value="finance-gold">金融财经金</option>
-              <option value="magazine-warm">杂志暖杏风</option>
-              <option value="wechat-green">微信原生绿</option>
-              <option value="editorial-dark">暗夜质感黑</option>
-            </select>
-          </label>
-
-          <div class="control-item">
-            强调色
-            <div class="color-picker-wrap">
-              <input id="accent-color" type="color" class="color-input" value="#2563EB" oninput="onStyleChange()" title="自定义主题色" />
-              <button class="swatch" style="background:#2563EB" onclick="setAccent('#2563EB')" title="商务蓝"></button>
-              <button class="swatch" style="background:#B4823E" onclick="setAccent('#B4823E')" title="财经金"></button>
-              <button class="swatch" style="background:#C26D4A" onclick="setAccent('#C26D4A')" title="暖杏红"></button>
-              <button class="swatch" style="background:#07C160" onclick="setAccent('#07C160')" title="微信绿"></button>
-              <button class="swatch" style="background:#111827" onclick="setAccent('#111827')" title="质感黑"></button>
-            </div>
-          </div>
-
-          <label class="control-item">
-            字号
-            <select id="font-size-select" class="control-select" onchange="onStyleChange()">
-              <option value="14px">14px</option>
-              <option value="15px" selected>15px</option>
-              <option value="16px">16px</option>
-            </select>
-          </label>
-
-          <label class="control-item">
-            行距
-            <select id="line-height-select" class="control-select" onchange="onStyleChange()">
-              <option value="1.6">1.6</option>
-              <option value="1.75" selected>1.75</option>
-              <option value="1.9">1.9</option>
-            </select>
+      <div class="subbar">
+        <div class="subbar-left">
+          <span style="font-weight: 600; color: #334155;">📱 公众号实时预览</span>
+          <label class="toggle-label" title="开启后可直接点击右侧预览区的文字修改错别字">
+            <input type="checkbox" id="directEditToggle" onchange="toggleDirectEdit()" />
+            <span>预览区直接改字</span>
           </label>
         </div>
-
-        <!-- HTML 模式提示 -->
-        <div id="html-style-tip" class="control-item hidden" style="color: #4B5563;">
-          当前为 HTML 原生直出模式，预览区 1:1 呈现你的行内样式代码
-        </div>
-
-        <!-- 预览宽度切换 -->
-        <div class="width-toggle">
-          <button id="width-mobile" class="width-btn active" onclick="setPreviewWidth('mobile')">手机 375px</button>
-          <button id="width-wide" class="width-btn" onclick="setPreviewWidth('wide')">宽屏 540px</button>
+        <div class="subbar-right">
+          <button class="btn" id="btnWidthToggle" style="padding: 4px 9px; font-size: 12px;" onclick="togglePreviewWidth()">切换宽屏</button>
         </div>
       </div>
 
-      <!-- 模拟手机预览画布 -->
       <div class="preview-stage">
-        <div id="phone-frame" class="phone-frame">
-          <div class="wechat-topbar">
-            <span class="wechat-topbar-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
-            </span>
-            <span>公众号预览</span>
-            <span class="wechat-topbar-icon">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>
-            </span>
-          </div>
-          <!-- 实际输出的微信富文本容器 -->
-          <div id="preview-output" class="preview-viewport"></div>
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-header">微信公众号预览</div>
+          <div class="phone-content" id="previewArea"></div>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- ================= AI 提示词模板弹窗 ================= -->
-  <div id="prompt-modal" class="modal-backdrop" onclick="closeModalOnBackdrop(event)">
-    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-      <div class="modal-header">
-        <h2 id="modal-title" class="modal-title">AI 提示词模板（适配任何 AI 工具）</h2>
-        <button class="modal-close" onclick="closePromptModal()" aria-label="关闭">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
-        </button>
+  <!-- AI 提示词弹窗 -->
+  <div class="modal-backdrop" id="promptModal" onclick="if(event.target===this) closePromptModal()">
+    <div class="modal">
+      <div class="modal-head">
+        <span>✨ 给其他 AI 的标准排版提示词</span>
+        <button class="btn" style="padding: 4px 9px; font-size: 12px;" onclick="closePromptModal()">关闭</button>
       </div>
       <div class="modal-body">
-        <div class="prompt-box">
-          <div class="prompt-box-header">
-            <span class="prompt-box-title">指令一：HTML 自由排版模式（适合定制复杂卡片/视觉）</span>
-            <button class="btn btn-sm btn-primary" onclick="copyPromptText('prompt-html')">一键复制指令</button>
-          </div>
-          <div id="prompt-html" class="prompt-box-content">请直接输出适配微信公众号的 HTML 代码片段：
-1. 不要包含 &lt;html&gt;、&lt;head&gt;、&lt;body&gt;、&lt;style&gt; 和 &lt;script&gt; 标签；
-2. 外层统一使用 &lt;section&gt; 包裹，所有排版样式必须写在行内 style 属性（Inline CSS）中；
-3. 手机端阅读优先：正文建议 15px、行高 1.75、深灰字体 #3F3F3F、留白舒适；
-4. 图片位置不要使用失效外链，请用带圆角虚线边框的占位卡片标注【图片占位：配图说明】，方便我粘贴到公众号后台后点击替换。</div>
+        <div>
+          <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">1. HTML 直出模式（适合精美卡片、定制视觉）</div>
+          <div class="prompt-box" id="promptHtmlText">请直接输出适配微信公众号的 HTML 代码片段（或完整单页 HTML 文件）：所有样式必须写成行内样式（Inline CSS），外层用 &lt;section&gt; 包裹，不要使用 JavaScript 或外部字体，图片位置用带样式的占位框或内嵌图片呈现。</div>
+          <button class="btn" style="margin-top: 8px; font-size: 12px;" onclick="copyPrompt('promptHtmlText')">复制 HTML 提示词</button>
         </div>
-
-        <div class="prompt-box">
-          <div class="prompt-box-header">
-            <span class="prompt-box-title">指令二：Markdown 快速排版模式（最稳定、套用内置主题）</span>
-            <button class="btn btn-sm btn-primary" onclick="copyPromptText('prompt-md')">一键复制指令</button>
-          </div>
-          <div id="prompt-md" class="prompt-box-content">请用标准 Markdown 格式为我撰写这篇微信公众号文章：
-1. 主标题用 #，二级小节标题用 ##，三级标题用 ###；
-2. 重点金句或数据用 **加粗**，导语或名人名言用 > 引用块；
-3. 需要高亮展示的核心结论，请用 :::card 和 ::: 包裹成重点卡片；
-4. 需要配图的位置，请统一写成 ![这里写配图说明](占位)，不要输出 HTML 代码。</div>
+        <div>
+          <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">2. Markdown 模板模式（适合日常干货、固定栏目）</div>
+          <div class="prompt-box" id="promptMdText">请用标准 Markdown 格式撰写这篇文章：一级标题用 #，二级标题用 ##，重点文字用 **加粗**，金句或提示用 &gt; 引用，列表用 - 项。不要输出 HTML 代码。</div>
+          <button class="btn" style="margin-top: 8px; font-size: 12px;" onclick="copyPrompt('promptMdText')">复制 Markdown 提示词</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ================= Toast 提示 ================= -->
-  <div id="toast" class="toast-container" role="status" aria-live="polite">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#07C160" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
-    <span id="toast-msg">操作成功</span>
-  </div>
+  <div class="toast" id="toast"></div>
 
   <script>
-    /* ================= 默认示例内容 ================= */
-    const DEFAULT_MARKDOWN = `# 用 AI + 本地网页，打造你的私人公众号排版工作流
+    const LARGE_FILE_THRESHOLD = 150 * 1024; // 150KB 以上自动启用大文件防卡顿模式
+    let currentMode = 'html';
+    let fullHtmlContent = ''; // 始终保存当前完整 HTML（用于大文件防卡顿）
+    let isLargeFileMode = false;
+    let dragCounter = 0;
 
-> 好的排版不是堆砌花哨的贴纸，而是让读者在手机小屏幕上，用最轻松的节奏读完你的核心观点。
+    const codeInput = document.getElementById('codeInput');
+    const previewArea = document.getElementById('previewArea');
+    const fileInput = document.getElementById('fileInput');
+    const globalDropOverlay = document.getElementById('globalDropOverlay');
+    const largeFileCard = document.getElementById('largeFileCard');
+    const largeFileDesc = document.getElementById('largeFileDesc');
+    const fileStatus = document.getElementById('fileStatus');
+    const fileStatusName = document.getElementById('fileStatusName');
+    const fileStatusMeta = document.getElementById('fileStatusMeta');
 
-很多做公众号的朋友每天都在重复同一件事：写完文章、打开第三方编辑器、一个个套模板、再手动调间距。其实只要把**内容结构**和**视觉样式**分离，3 分钟就能排出一篇高级感十足的推文。
+    // ========== 工具函数 ==========
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
 
-![封面配图：极简桌面工作流示意图](占位)
+    function formatSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    }
 
-## 01 为什么推荐“双模式”排版？
-
-在实际创作中，我们通常会遇到两种不同的需求：
-
-- **日常固定栏目**：追求品牌调性统一、出稿快，直接用 **Markdown 模式** 写完自动套主题；
-- **专题定制推文**：需要特殊卡片、数据对比或参考某个爆款版式，切换到 **HTML 代码模式** 直接粘贴 AI 生成的行内样式代码。
-
-:::card
-**实用小贴士：** 粘贴到微信公众号后台后，文中的虚线图片占位框可以直接选中并替换为本地上传的高清图，这样图片存在微信官方服务器，永远不会出现外链失效。
-:::
-
-## 02 手机端阅读的 3 个黄金参数
-
-1. **正文字号 15px**：在绝大多数手机屏幕上既不显得局促，也不容易看累；
-2. **行高 1.75 倍**：给文字留出呼吸感，配合 \`两端对齐\` 视觉更整洁；
-3. **正文用深灰而非纯黑**：比如 \`#3F3F3F\`，长时间阅读对比度更柔和。
-
----
-
-点击右上角的 **「一键复制到公众号」**，然后去微信公众平台后台按 \`Ctrl+V\` 粘贴，看看实际效果吧！`;
-
-    const DEFAULT_HTML_SAMPLE = `<section style="padding: 8px 4px; font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif; color: #3F3F3F; line-height: 1.75; font-size: 15px;">
-  <!-- 顶部专题标签 -->
-  <section style="text-align: center; margin-bottom: 18px;">
-    <span style="display: inline-block; padding: 4px 12px; background-color: #E8F8EE; color: #07C160; font-size: 12px; font-weight: 700; border-radius: 999px; letter-spacing: 1px;">AI 定制排版示例</span>
-    <h1 style="margin: 12px 0 6px; font-size: 21px; font-weight: 700; color: #111827; line-height: 1.4;">HTML 代码直出模式：自由度无上限</h1>
-    <p style="margin: 0; font-size: 13px; color: #8C8C8C;">所有样式均为微信兼容的行内 CSS，复制即走</p>
-  </section>
-
-  <!-- 核心数据卡片 -->
-  <section style="background: linear-gradient(135deg, #F0FDF4 0%, #ECFDF5 100%); border: 1px solid #BBF7D0; border-radius: 12px; padding: 16px; margin: 18px 0;">
-    <p style="margin: 0 0 8px; font-size: 14px; font-weight: 700; color: #065F46;">📌 为什么这个模式适合复杂模板？</p>
-    <p style="margin: 0; font-size: 14px; color: #374151; line-height: 1.7;">你可以把喜欢的公众号排版截图发给 AI，让它直接输出带行内样式的 <strong style="color: #059669;">&lt;section&gt;</strong> 代码片段，粘贴到左侧输入框即可实时预览并一键复制到公众号。</p>
-  </section>
-
-  <!-- 图片占位框 -->
-  <section style="border: 1.5px dashed #07C160; background-color: #F8FAFC; border-radius: 10px; padding: 26px 14px; text-align: center; margin: 20px 0;">
-    <p style="margin: 0; font-size: 14px; font-weight: 600; color: #07C160;">🖼️ 图片占位：在这里放你的专题配图</p>
-    <p style="margin: 6px 0 0; font-size: 12px; color: #9CA3AF;">粘贴到公众号后台后，选中此区域替换为本地上传图片</p>
-  </section>
-
-  <!-- 正文段落 -->
-  <p style="margin: 0 0 14px; text-align: justify;">系统会自动检测你的代码里是否误包含了微信会过滤掉的 <code style="background: #F3F4F6; padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #D97706;">&lt;style&gt;</code> 或 <code style="background: #F3F4F6; padding: 2px 6px; border-radius: 4px; font-size: 13px; color: #D97706;">&lt;script&gt;</code> 标签，并在工具栏给出提示。</p>
-</section>`;
-
-    /* ================= 5 套内置公众号主题配置 ================= */
-    const THEMES = {
-      'business-blue': {
-        name: '商务极简蓝',
-        defaultAccent: '#2563EB',
-        textColor: '#374151',
-        headingColor: '#111827',
-        quoteBg: '#F8FAFC',
-        cardBg: '#EFF6FF',
-        codeBg: '#F1F5F9',
-        bgWrapper: 'transparent',
-        h2Style: 'bar'
-      },
-      'finance-gold': {
-        name: '金融财经金',
-        defaultAccent: '#B4823E',
-        textColor: '#334155',
-        headingColor: '#0F172A',
-        quoteBg: '#FAF8F5',
-        cardBg: '#FBF7F0',
-        codeBg: '#F3EFEA',
-        bgWrapper: 'transparent',
-        h2Style: 'underline'
-      },
-      'magazine-warm': {
-        name: '杂志暖杏风',
-        defaultAccent: '#C26D4A',
-        textColor: '#44403C',
-        headingColor: '#292524',
-        quoteBg: '#FDFBF7',
-        cardBg: '#FAF3EB',
-        codeBg: '#F5EFE6',
-        bgWrapper: '#FFFEFC',
-        h2Style: 'pill'
-      },
-      'wechat-green': {
-        name: '微信原生绿',
-        defaultAccent: '#07C160',
-        textColor: '#3F3F3F',
-        headingColor: '#191919',
-        quoteBg: '#F7FBF8',
-        cardBg: '#EDFBF2',
-        codeBg: '#F2F4F5',
-        bgWrapper: 'transparent',
-        h2Style: 'bar'
-      },
-      'editorial-dark': {
-        name: '暗夜质感黑',
-        defaultAccent: '#111827',
-        textColor: '#374151',
-        headingColor: '#030712',
-        quoteBg: '#F3F4F6',
-        cardBg: '#F9FAFB',
-        codeBg: '#E5E7EB',
-        bgWrapper: 'transparent',
-        h2Style: 'box'
+    // 从完整 HTML 文件中提取 <body> 内容，同时保留干净的微信兼容结构
+    function extractWechatBody(rawHtml) {
+      const trimmed = rawHtml.trim();
+      if (!trimmed) return '';
+      if (/<body[\s>]/i.test(trimmed)) {
+        try {
+          const parser = new DOMParser();
+          const doc = parser.parseFromString(trimmed, 'text/html');
+          // 去掉 script 标签防止异常
+          doc.querySelectorAll('script').forEach(el => el.remove());
+          return doc.body ? doc.body.innerHTML.trim() : trimmed;
+        } catch (e) {
+          const match = trimmed.match(/<body[^>]*>([\s\S]*?)<\/body>/i);
+          return match ? match[1].trim() : trimmed;
+        }
       }
-    };
+      return trimmed;
+    }
 
-    /* ================= 应用状态 ================= */
-    const STORAGE_KEY = 'weipai_studio_state_v1';
-    let state = {
-      mode: 'markdown',
-      mdContent: DEFAULT_MARKDOWN,
-      htmlContent: DEFAULT_HTML_SAMPLE,
-      theme: 'business-blue',
-      accentColor: '#2563EB',
-      fontSize: '15px',
-      lineHeight: '1.75',
-      previewWidth: 'mobile'
-    };
+    // ========== 文件上传 & 全局拖拽 ==========
+    function triggerFileUpload() {
+      fileInput.value = '';
+      fileInput.click();
+    }
 
-    let toastTimer = null;
-
-    /* ================= 初始化 ================= */
-    window.addEventListener('DOMContentLoaded', () => {
-      loadState();
-      bindEvents();
-      applyStateToUI();
-      renderPreview();
+    fileInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) handleUploadedFile(file);
     });
 
-    function loadState() {
-      try {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          state = { ...state, ...parsed };
-        }
-      } catch (e) {
-        console.warn('读取本地存储失败，使用默认配置', e);
+    // 监听全窗口拖拽，支持从 Mac 桌面直接拖入任意位置
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter++;
+      globalDropOverlay.classList.add('active');
+    });
+
+    window.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        globalDropOverlay.classList.remove('active');
       }
-    }
+    });
 
-    function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        console.warn('保存本地存储失败', e);
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      dragCounter = 0;
+      globalDropOverlay.classList.remove('active');
+
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (files && files.length > 0) {
+        handleUploadedFile(files[0]);
       }
-    }
+    });
 
-    function bindEvents() {
-      const mdInput = document.getElementById('md-input');
-      const htmlInput = document.getElementById('html-input');
-
-      mdInput.addEventListener('input', () => {
-        state.mdContent = mdInput.value;
-        saveState();
-        renderPreview();
-      });
-
-      htmlInput.addEventListener('input', () => {
-        state.htmlContent = htmlInput.value;
-        saveState();
-        renderPreview();
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closePromptModal();
-      });
-    }
-
-    function applyStateToUI() {
-      document.getElementById('md-input').value = state.mdContent;
-      document.getElementById('html-input').value = state.htmlContent;
-      document.getElementById('theme-select').value = state.theme;
-      document.getElementById('accent-color').value = state.accentColor;
-      document.getElementById('font-size-select').value = state.fontSize;
-      document.getElementById('line-height-select').value = state.lineHeight;
-      switchMode(state.mode, false);
-      setPreviewWidth(state.previewWidth, false);
-    }
-
-    /* ================= 模式与样式切换 ================= */
-    function switchMode(mode, shouldSave = true) {
-      state.mode = mode;
-      const isMd = mode === 'markdown';
-
-      document.getElementById('tab-markdown').classList.toggle('active', isMd);
-      document.getElementById('tab-markdown').setAttribute('aria-selected', String(isMd));
-      document.getElementById('tab-html').classList.toggle('active', !isMd);
-      document.getElementById('tab-html').setAttribute('aria-selected', String(!isMd));
-
-      document.getElementById('md-toolbar').classList.toggle('hidden', !isMd);
-      document.getElementById('md-input').classList.toggle('hidden', !isMd);
-      document.getElementById('md-style-controls').classList.toggle('hidden', !isMd);
-
-      document.getElementById('html-toolbar').classList.toggle('hidden', isMd);
-      document.getElementById('html-input').classList.toggle('hidden', isMd);
-      document.getElementById('html-style-tip').classList.toggle('hidden', isMd);
-
-      if (shouldSave) saveState();
-      renderPreview();
-    }
-
-    function onThemeChange() {
-      const themeKey = document.getElementById('theme-select').value;
-      state.theme = themeKey;
-      state.accentColor = THEMES[themeKey].defaultAccent;
-      document.getElementById('accent-color').value = state.accentColor;
-      saveState();
-      renderPreview();
-    }
-
-    function onStyleChange() {
-      state.accentColor = document.getElementById('accent-color').value;
-      state.fontSize = document.getElementById('font-size-select').value;
-      state.lineHeight = document.getElementById('line-height-select').value;
-      saveState();
-      renderPreview();
-    }
-
-    function setAccent(hex) {
-      state.accentColor = hex;
-      document.getElementById('accent-color').value = hex;
-      saveState();
-      renderPreview();
-    }
-
-    function setPreviewWidth(widthType, shouldSave = true) {
-      state.previewWidth = widthType;
-      const frame = document.getElementById('phone-frame');
-      frame.classList.toggle('wide', widthType === 'wide');
-      document.getElementById('width-mobile').classList.toggle('active', widthType === 'mobile');
-      document.getElementById('width-wide').classList.toggle('active', widthType === 'wide');
-      if (shouldSave) saveState();
-    }
-
-    /* ================= 快捷编辑操作 ================= */
-    function insertMd(prefix, suffix) {
-      const el = document.getElementById('md-input');
-      const start = el.selectionStart;
-      const end = el.selectionEnd;
-      const selected = el.value.substring(start, end);
-      const replacement = prefix + (selected || '') + suffix;
-      el.value = el.value.substring(0, start) + replacement + el.value.substring(end);
-      el.focus();
-      const cursorPos = start + prefix.length + selected.length;
-      el.setSelectionRange(cursorPos, cursorPos);
-      state.mdContent = el.value;
-      saveState();
-      renderPreview();
-    }
-
-    function clearCurrentEditor() {
-      if (state.mode === 'markdown') {
-        state.mdContent = '';
-        document.getElementById('md-input').value = '';
-      } else {
-        state.htmlContent = '';
-        document.getElementById('html-input').value = '';
-      }
-      saveState();
-      renderPreview();
-      showToast('已清空当前编辑区');
-    }
-
-    function resetSample() {
-      if (state.mode === 'markdown') {
-        state.mdContent = DEFAULT_MARKDOWN;
-        document.getElementById('md-input').value = DEFAULT_MARKDOWN;
-      } else {
-        state.htmlContent = DEFAULT_HTML_SAMPLE;
-        document.getElementById('html-input').value = DEFAULT_HTML_SAMPLE;
-      }
-      saveState();
-      renderPreview();
-      showToast('已恢复默认示例内容');
-    }
-
-    function loadHtmlSample() {
-      state.htmlContent = DEFAULT_HTML_SAMPLE;
-      document.getElementById('html-input').value = DEFAULT_HTML_SAMPLE;
-      saveState();
-      renderPreview();
-      showToast('已载入 HTML 模板示例');
-    }
-
-    /* ================= Markdown 转微信行内样式 HTML 解析器 ================= */
-    function escapeHtml(str) {
-      return str
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function parseInline(text, theme, accent) {
-      let html = escapeHtml(text);
-
-      // 行内代码 `code`
-      html = html.replace(/`([^`]+)`/g, (_, code) => {
-        return `<code style="background-color:${theme.codeBg};color:${accent};padding:2px 6px;border-radius:4px;font-size:0.9em;font-family:Menlo,Consolas,monospace;">${code}</code>`;
-      });
-
-      // 图片 ![alt](url)
-      html = html.replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, alt, url) => {
-        const cleanUrl = (url || '').trim();
-        const caption = alt || '配图';
-        if (!cleanUrl || cleanUrl === '占位' || cleanUrl.toLowerCase() === 'placeholder') {
-          return `<section style="border:1.5px dashed ${accent};background-color:${theme.quoteBg};border-radius:10px;padding:22px 14px;text-align:center;margin:16px 0;"><p style="margin:0;font-size:14px;font-weight:600;color:${accent};">🖼️ 图片占位：${caption}</p><p style="margin:6px 0 0;font-size:12px;color:#8C8C8C;">粘贴到公众号后台后，选中此框替换为本地图片</p></section>`;
-        }
-        return `<section style="margin:16px 0;text-align:center;"><img src="${cleanUrl}" alt="${caption}" style="max-width:100%;height:auto;border-radius:8px;display:block;margin:0 auto;" />${alt ? `<p style="margin:8px 0 0;font-size:12px;color:#8C8C8C;">${caption}</p>` : ''}</section>`;
-      });
-
-      // 链接 [text](url)
-      html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_, label, url) => {
-        return `<a href="${url}" style="color:${accent};text-decoration:none;border-bottom:1px solid ${accent};">${label}</a>`;
-      });
-
-      // 加粗 **text**
-      html = html.replace(/\*\*([^*]+)\*\*/g, (_, boldText) => {
-        return `<strong style="color:${accent};font-weight:700;">${boldText}</strong>`;
-      });
-
-      // 斜体 *text*
-      html = html.replace(/\*([^*]+)\*/g, (_, italicText) => {
-        return `<em style="font-style:italic;color:${theme.headingColor};">${italicText}</em>`;
-      });
-
-      return html;
-    }
-
-    function renderH2(content, theme, accent) {
-      if (theme.h2Style === 'underline') {
-        return `<h2 style="margin:24px 0 14px;padding-bottom:6px;border-bottom:2px solid ${accent};font-size:17px;font-weight:700;color:${theme.headingColor};line-height:1.45;">${content}</h2>`;
-      }
-      if (theme.h2Style === 'pill') {
-        return `<section style="margin:24px 0 14px;"><span style="display:inline-block;padding:4px 14px;background-color:${accent};color:#FFFFFF;border-radius:999px;font-size:15px;font-weight:700;line-height:1.5;">${content}</span></section>`;
-      }
-      if (theme.h2Style === 'box') {
-        return `<h2 style="margin:24px 0 14px;padding:6px 12px;background-color:${accent};color:#FFFFFF;border-radius:4px;font-size:16px;font-weight:700;line-height:1.45;display:inline-block;">${content}</h2>`;
-      }
-      // 默认左侧竖条风格
-      return `<h2 style="margin:24px 0 14px;padding-left:10px;border-left:4px solid ${accent};font-size:17px;font-weight:700;color:${theme.headingColor};line-height:1.45;">${content}</h2>`;
-    }
-
-    function markdownToWeChatHtml(md) {
-      const theme = THEMES[state.theme] || THEMES['business-blue'];
-      const accent = state.accentColor || theme.defaultAccent;
-      const fontSize = state.fontSize || '15px';
-      const lineHeight = state.lineHeight || '1.75';
-
-      const lines = md.replace(/\r\n/g, '\n').split('\n');
-      const blocks = [];
-      let i = 0;
-
-      while (i < lines.length) {
-        const line = lines[i];
-        const trimmed = line.trim();
-
-        if (!trimmed) {
-          i++;
-          continue;
-        }
-
-        // 重点卡片 :::card ... :::
-        if (trimmed.startsWith(':::card')) {
-          i++;
-          const cardLines = [];
-          while (i < lines.length && !lines[i].trim().startsWith(':::')) {
-            cardLines.push(lines[i]);
-            i++;
-          }
-          i++; // 跳过结束 :::
-          const cardHtml = cardLines
-            .filter(l => l.trim() !== '')
-            .map(l => `<p style="margin:0 0 6px;font-size:14px;line-height:1.7;color:${theme.textColor};">${parseInline(l.trim(), theme, accent)}</p>`)
-            .join('');
-          blocks.push(`<section style="margin:18px 0;padding:14px 16px;background-color:${theme.cardBg};border-left:4px solid ${accent};border-radius:8px;">${cardHtml}</section>`);
-          continue;
-        }
-
-        // 分割线 ---
-        if (/^[-*_]{3,}$/.test(trimmed)) {
-          blocks.push(`<section style="margin:22px 0;border-top:1px solid #E5E7EB;height:1px;"></section>`);
-          i++;
-          continue;
-        }
-
-        // 一级标题 #
-        if (trimmed.startsWith('# ')) {
-          const text = parseInline(trimmed.slice(2).trim(), theme, accent);
-          blocks.push(`<h1 style="margin:6px 0 18px;font-size:20px;font-weight:700;color:${theme.headingColor};line-height:1.4;letter-spacing:0.01em;">${text}</h1>`);
-          i++;
-          continue;
-        }
-
-        // 二级标题 ##
-        if (trimmed.startsWith('## ')) {
-          const text = parseInline(trimmed.slice(3).trim(), theme, accent);
-          blocks.push(renderH2(text, theme, accent));
-          i++;
-          continue;
-        }
-
-        // 三级标题 ###
-        if (trimmed.startsWith('### ')) {
-          const text = parseInline(trimmed.slice(4).trim(), theme, accent);
-          blocks.push(`<h3 style="margin:18px 0 10px;font-size:16px;font-weight:700;color:${accent};line-height:1.45;">${text}</h3>`);
-          i++;
-          continue;
-        }
-
-        // 引用块 >
-        if (trimmed.startsWith('>')) {
-          const quoteLines = [];
-          while (i < lines.length && lines[i].trim().startsWith('>')) {
-            quoteLines.push(lines[i].trim().replace(/^>\s?/, ''));
-            i++;
-          }
-          const quoteHtml = quoteLines
-            .map(l => `<p style="margin:0 0 6px;font-size:14px;color:#555555;line-height:1.7;">${parseInline(l, theme, accent)}</p>`)
-            .join('');
-          blocks.push(`<blockquote style="margin:16px 0;padding:12px 14px;background-color:${theme.quoteBg};border-left:3px solid ${accent};border-radius:0 6px 6px 0;">${quoteHtml}</blockquote>`);
-          continue;
-        }
-
-        // 无序列表 - 或 *
-        if (/^[-*]\s+/.test(trimmed)) {
-          const items = [];
-          while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
-            const itemText = lines[i].trim().replace(/^[-*]\s+/, '');
-            items.push(`<li style="margin:0 0 8px;line-height:${lineHeight};color:${theme.textColor};">${parseInline(itemText, theme, accent)}</li>`);
-            i++;
-          }
-          blocks.push(`<ul style="margin:12px 0 16px;padding-left:20px;font-size:${fontSize};">${items.join('')}</ul>`);
-          continue;
-        }
-
-        // 有序列表 1.
-        if (/^\d+\.\s+/.test(trimmed)) {
-          const items = [];
-          while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
-            const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
-            items.push(`<li style="margin:0 0 8px;line-height:${lineHeight};color:${theme.textColor};">${parseInline(itemText, theme, accent)}</li>`);
-            i++;
-          }
-          blocks.push(`<ol style="margin:12px 0 16px;padding-left:20px;font-size:${fontSize};">${items.join('')}</ol>`);
-          continue;
-        }
-
-        // 独占一行的图片语法
-        if (/^!\[[^\]]*\]\([^)]*\)$/.test(trimmed)) {
-          blocks.push(parseInline(trimmed, theme, accent));
-          i++;
-          continue;
-        }
-
-        // 普通段落
-        const paraLines = [];
-        while (
-          i < lines.length &&
-          lines[i].trim() !== '' &&
-          !/^(#{1,3}\s|>|[-*]\s|\d+\.\s|:::card|[-*_]{3,}$|!\[)/.test(lines[i].trim())
-        ) {
-          paraLines.push(lines[i].trim());
-          i++;
-        }
-        const paraHtml = parseInline(paraLines.join('<br/>'), theme, accent);
-        blocks.push(`<p style="margin:0 0 14px;font-size:${fontSize};line-height:${lineHeight};color:${theme.textColor};text-align:justify;letter-spacing:0.02em;">${paraHtml}</p>`);
-      }
-
-      const wrapperBg = theme.bgWrapper !== 'transparent' ? `background-color:${theme.bgWrapper};padding:12px 10px;border-radius:8px;` : 'padding:4px 2px;';
-      return `<section style="${wrapperBg}font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif;font-size:${fontSize};line-height:${lineHeight};color:${theme.textColor};">${blocks.join('')}</section>`;
-    }
-
-    /* ================= 渲染预览与字数统计 ================= */
-    function renderPreview() {
-      const output = document.getElementById('preview-output');
-
-      if (state.mode === 'markdown') {
-        const html = markdownToWeChatHtml(state.mdContent);
-        output.innerHTML = html;
-        updateStats(state.mdContent);
-      } else {
-        output.innerHTML = state.htmlContent || '<p style="color:#9CA3AF;text-align:center;margin-top:40px;font-size:14px;">请在左侧粘贴 AI 生成的 HTML 代码</p>';
-        checkHtmlCleanliness(state.htmlContent);
-        updateStats(output.innerText || '');
-      }
-    }
-
-    function checkHtmlCleanliness(html) {
-      const badge = document.getElementById('html-syntax-badge');
-      const hasStyle = /<style[\s>]/i.test(html);
-      const hasScript = /<script[\s>]/i.test(html);
-      if (hasStyle || hasScript) {
-        badge.className = 'status-badge warn';
-        badge.textContent = '检测到 <style> 或 <script>，微信后台会自动过滤';
-      } else {
-        badge.className = 'status-badge ok';
-        badge.textContent = '微信行内样式兼容';
-      }
-    }
-
-    function updateStats(text) {
-      const clean = (text || '').replace(/\s+/g, '');
-      const count = clean.length;
-      const mins = Math.max(1, Math.ceil(count / 400));
-      document.getElementById('editor-stats').textContent = `字数：${count} · 预计阅读 ${mins} 分钟`;
-    }
-
-    /* ================= 一键复制到微信公众号 ================= */
-    async function copyForWeChat() {
-      const previewEl = document.getElementById('preview-output');
-      const htmlContent = previewEl.innerHTML;
-      const plainText = previewEl.innerText || '';
-
-      if (!htmlContent.trim()) {
-        showToast('当前没有可复制的内容');
+    function handleUploadedFile(file) {
+      const name = file.name || '未命名文件';
+      const ext = name.split('.').pop().toLowerCase();
+      const allowed = ['html', 'htm', 'md', 'markdown', 'txt'];
+      if (!allowed.includes(ext)) {
+        showToast('⚠️ 请上传 .html / .htm / .md / .txt 文件');
         return;
       }
 
-      // 方案 1：现代 ClipboardItem API（支持富文本写入）
-      if (navigator.clipboard && window.ClipboardItem) {
-        try {
-          const htmlBlob = new Blob([htmlContent], { type: 'text/html' });
-          const textBlob = new Blob([plainText], { type: 'text/plain' });
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const text = ev.target.result || '';
+        const isHtml = ext === 'html' || ext === 'htm' || /^\s*<!doctype\s+html/i.test(text) || /^\s*<(html|section|div)/i.test(text);
+
+        if (isHtml) {
+          setMode('html', true);
+          const cleaned = extractWechatBody(text);
+          fullHtmlContent = cleaned;
+
+          fileStatus.classList.add('show');
+          fileStatusName.textContent = '✅ 已导入：' + name;
+          fileStatusMeta.textContent = `${formatSize(file.size)} · HTML 模式`;
+
+          if (cleaned.length > LARGE_FILE_THRESHOLD) {
+            isLargeFileMode = true;
+            codeInput.style.display = 'none';
+            largeFileCard.classList.add('show');
+            largeFileDesc.textContent = `已加载「${name}」（${formatSize(file.size)}）。因包含高清内嵌图片，已自动开启防卡顿模式；右侧已完整渲染，直接点右上角即可一键复制到公众号。`;
+          } else {
+            isLargeFileMode = false;
+            largeFileCard.classList.remove('show');
+            codeInput.style.display = 'block';
+            codeInput.value = cleaned;
+          }
+
+          renderPreview();
+          saveDraftSafe();
+          showToast(`✅ 已导入 ${name}，可直接复制到公众号！`);
+        } else {
+          setMode('md', true);
+          isLargeFileMode = false;
+          largeFileCard.classList.remove('show');
+          codeInput.style.display = 'block';
+          codeInput.value = text;
+          fullHtmlContent = '';
+
+          fileStatus.classList.add('show');
+          fileStatusName.textContent = '✅ 已导入：' + name;
+          fileStatusMeta.textContent = `${formatSize(file.size)} · Markdown 模式`;
+
+          renderPreview();
+          saveDraftSafe();
+          showToast(`✅ 已导入 ${name} 并套用公众号模板！`);
+        }
+      };
+      reader.onerror = () => showToast('❌ 文件读取失败，请重试');
+      reader.readAsText(file, 'utf-8');
+    }
+
+    function forceShowRawCode() {
+      isLargeFileMode = false;
+      largeFileCard.classList.remove('show');
+      codeInput.style.display = 'block';
+      codeInput.value = fullHtmlContent;
+      showToast('已展开完整源码');
+    }
+
+    // ========== 模式与渲染 ==========
+    function setMode(mode, skipRender) {
+      currentMode = mode;
+      document.getElementById('btnModeHtml').classList.toggle('active', mode === 'html');
+      document.getElementById('btnModeMd').classList.toggle('active', mode === 'md');
+      document.getElementById('mdControls').style.display = mode === 'md' ? 'flex' : 'none';
+      document.getElementById('htmlControls').style.display = mode === 'html' ? 'flex' : 'none';
+
+      if (mode === 'md') {
+        isLargeFileMode = false;
+        largeFileCard.classList.remove('show');
+        codeInput.style.display = 'block';
+      }
+
+      if (!skipRender) {
+        renderPreview();
+        saveDraftSafe();
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    // 简易稳定的 Markdown 转微信兼容行内样式 HTML
+    function markdownToWechatHtml(md) {
+      const theme = document.getElementById('themeSelect').value;
+      const color = document.getElementById('colorPicker').value || '#2f76bc';
+      const themeBg = {
+        tech: '#f4f8fd',
+        warm: '#fdf8f3',
+        academic: '#f8fafc',
+        peach: '#fff7f5',
+        gold: '#faf8f2'
+      }[theme] || '#f8fafc';
+
+      const lines = md.split(/\r?\n/);
+      let out = [];
+      let inList = false;
+
+      const closeList = () => {
+        if (inList) {
+          out.push('</ul>');
+          inList = false;
+        }
+      };
+
+      const inlineFormat = (txt) => {
+        return escapeHtml(txt)
+          .replace(/!\[([^\]]*)\]\(([^)]*)\)/g, (_, alt, src) => {
+            if (src && (src.startsWith('http') || src.startsWith('data:'))) {
+              return `<section style="margin:14px 0;text-align:center;"><img src="${src}" alt="${alt}" style="max-width:100%;border-radius:6px;display:block;margin:0 auto;" /></section>`;
+            }
+            return `<section style="margin:14px 0;padding:28px 14px;background:${themeBg};border:1.5px dashed ${color};border-radius:8px;text-align:center;color:${color};font-size:13px;">🖼️ 图片位置：${alt || '粘贴到公众号后替换图片'}</section>`;
+          })
+          .replace(/\*\*([^*]+)\*\*/g, `<strong style="color:${color};font-weight:700;">$1</strong>`)
+          .replace(/`([^`]+)`/g, `<code style="background:#f1f5f9;color:#be123c;padding:2px 6px;border-radius:4px;font-size:13px;">$1</code>`);
+      };
+
+      for (let raw of lines) {
+        const line = raw.trim();
+        if (!line) {
+          closeList();
+          continue;
+        }
+        if (/^---+$/.test(line)) {
+          closeList();
+          out.push(`<section style="height:1px;background:#e2e8f0;margin:20px 0;"></section>`);
+        } else if (line.startsWith('# ')) {
+          closeList();
+          out.push(`<section style="text-align:center;margin:10px 0 20px;"><p style="margin:0;font-size:22px;font-weight:800;color:${color};letter-spacing:1px;line-height:1.4;">${inlineFormat(line.slice(2))}</p></section>`);
+        } else if (line.startsWith('## ')) {
+          closeList();
+          out.push(`<section style="margin:22px 0 12px;display:flex;align-items:center;"><span style="display:inline-block;width:4px;height:18px;background:${color};border-radius:2px;margin-right:8px;"></span><span style="font-size:16px;font-weight:700;color:#1e293b;">${inlineFormat(line.slice(3))}</span></section>`);
+        } else if (line.startsWith('### ')) {
+          closeList();
+          out.push(`<p style="margin:16px 0 8px;font-size:15px;font-weight:700;color:${color};">${inlineFormat(line.slice(4))}</p>`);
+        } else if (line.startsWith('> ')) {
+          closeList();
+          out.push(`<section style="margin:14px 0;padding:12px 14px;background:${themeBg};border-left:3.5px solid ${color};border-radius:0 6px 6px 0;font-size:14px;color:#475569;line-height:1.8;">${inlineFormat(line.slice(2))}</section>`);
+        } else if (/^[-*]\s+/.test(line)) {
+          if (!inList) {
+            out.push(`<ul style="margin:10px 0 14px;padding-left:20px;color:#334155;font-size:15px;line-height:1.85;">`);
+            inList = true;
+          }
+          out.push(`<li style="margin:6px 0;">${inlineFormat(line.replace(/^[-*]\s+/, ''))}</li>`);
+        } else {
+          closeList();
+          out.push(`<p style="margin:0 0 14px;font-size:15px;color:#334155;line-height:1.85;text-align:justify;">${inlineFormat(line)}</p>`);
+        }
+      }
+      closeList();
+
+      return `<section style="max-width:100%;margin:0 auto;padding:12px 8px;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei',sans-serif;box-sizing:border-box;">${out.join('')}</section>`;
+    }
+
+    function renderPreview() {
+      if (currentMode === 'html') {
+        const html = isLargeFileMode ? fullHtmlContent : extractWechatBody(codeInput.value);
+        if (!isLargeFileMode) fullHtmlContent = html;
+        previewArea.innerHTML = html || '<div style="padding:60px 20px;text-align:center;color:#94a3b8;font-size:14px;">拖入一个 .html 文件，或在左侧粘贴 HTML 代码即可实时预览</div>';
+      } else {
+        const md = codeInput.value;
+        previewArea.innerHTML = md.trim()
+          ? markdownToWechatHtml(md)
+          : '<div style="padding:60px 20px;text-align:center;color:#94a3b8;font-size:14px;">拖入一个 .md 文件，或在左侧输入 Markdown 内容即可套用模板</div>';
+      }
+    }
+
+    codeInput.addEventListener('input', () => {
+      if (!isLargeFileMode) {
+        renderPreview();
+        saveDraftSafe();
+      }
+    });
+
+    // 预览区直接微调文字
+    function toggleDirectEdit() {
+      const enabled = document.getElementById('directEditToggle').checked;
+      previewArea.contentEditable = enabled ? 'true' : 'false';
+      showToast(enabled ? '✏️ 已开启预览区直接改字，修改后直接点复制即可' : '已关闭预览区直接改字');
+    }
+
+    previewArea.addEventListener('input', () => {
+      if (document.getElementById('directEditToggle').checked && currentMode === 'html') {
+        fullHtmlContent = previewArea.innerHTML;
+        if (!isLargeFileMode) {
+          codeInput.value = fullHtmlContent;
+        }
+      }
+    });
+
+    function togglePreviewWidth() {
+      const frame = document.getElementById('phoneFrame');
+      const btn = document.getElementById('btnWidthToggle');
+      frame.classList.toggle('wide');
+      btn.textContent = frame.classList.contains('wide') ? '切换手机屏' : '切换宽屏';
+    }
+
+    // ========== 一键复制到微信公众号 ==========
+    async function copyToWechat() {
+      const htmlToCopy = previewArea.innerHTML.trim();
+      if (!htmlToCopy) {
+        showToast('⚠️ 当前没有可复制的内容');
+        return;
+      }
+
+      // 优先使用现代 Clipboard API 写入 text/html
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const htmlBlob = new Blob([htmlToCopy], { type: 'text/html' });
+          const textBlob = new Blob([previewArea.innerText || ''], { type: 'text/plain' });
           await navigator.clipboard.write([
             new ClipboardItem({
               'text/html': htmlBlob,
               'text/plain': textBlob
             })
           ]);
-          showToast('已复制到剪贴板！请前往微信公众号后台按 Ctrl+V 粘贴');
+          showToast('✅ 已复制到剪贴板！去微信公众号后台按 Cmd+V / Ctrl+V 粘贴即可');
           return;
-        } catch (err) {
-          // file:// 本地协议或 iframe 环境下可能被限制，自动走下方兜底方案
         }
+      } catch (err) {
+        // 降级到传统选区复制
       }
 
-      // 方案 2：离屏可选中容器 + execCommand('copy')（本地 file:// 100% 可用）
       try {
-        const tempDiv = document.createElement('div');
-        tempDiv.contentEditable = 'true';
-        tempDiv.style.position = 'fixed';
-        tempDiv.style.left = '-9999px';
-        tempDiv.style.top = '0';
-        tempDiv.style.opacity = '0';
-        tempDiv.innerHTML = htmlContent;
-        document.body.appendChild(tempDiv);
-
         const range = document.createRange();
-        range.selectNodeContents(tempDiv);
-        const selection = window.getSelection();
-        selection.removeAllRanges();
-        selection.addRange(range);
-
+        range.selectNodeContents(previewArea);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
         const ok = document.execCommand('copy');
-        selection.removeAllRanges();
-        document.body.removeChild(tempDiv);
-
+        sel.removeAllRanges();
         if (ok) {
-          showToast('已复制到剪贴板！请前往微信公众号后台按 Ctrl+V 粘贴');
+          showToast('✅ 已复制到剪贴板！去微信公众号后台按 Cmd+V / Ctrl+V 粘贴即可');
         } else {
-          showToast('复制失败，请手动选中右侧预览内容后按 Ctrl+C');
+          showToast('⚠️ 复制被浏览器拦截，请在预览区按 Cmd+A 再 Cmd+C');
         }
       } catch (e) {
-        showToast('复制失败，请手动选中右侧预览内容后按 Ctrl+C');
+        showToast('⚠️ 复制失败，请手动选中右侧预览区内容复制');
       }
     }
 
-    /* ================= 导出 HTML 文件 ================= */
+    // ========== 导出当前排版为单页 HTML ==========
     function exportHtmlFile() {
-      const htmlContent = document.getElementById('preview-output').innerHTML;
-      const fullDoc = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n<title>公众号排版导出</title>\n</head>\n<body style="max-width:677px;margin:20px auto;padding:0 16px;">\n${htmlContent}\n</body>\n</html>`;
-      const blob = new Blob([fullDoc], { type: 'text/html;charset=utf-8' });
+      const bodyHtml = previewArea.innerHTML.trim();
+      if (!bodyHtml) {
+        showToast('⚠️ 当前没有可导出的内容');
+        return;
+      }
+      const doc = `<!DOCTYPE html>\n<html lang="zh-CN">\n<head>\n<meta charset="UTF-8" />\n<meta name="viewport" content="width=device-width, initial-scale=1.0" />\n<title>公众号排版导出</title>\n</head>\n<body style="margin:0;padding:0;background:#f4f6f9;">\n<section style="max-width:677px;margin:0 auto;background:#fff;">\n${bodyHtml}\n</section>\n</body>\n</html>`;
+      const blob = new Blob([doc], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = `wechat-article-${Date.now()}.html`;
-      document.body.appendChild(a);
+      a.download = 'wechat-article.html';
       a.click();
-      document.body.removeChild(a);
       URL.revokeObjectURL(url);
-      showToast('已导出 HTML 文件');
+      showToast('💾 已导出 wechat-article.html');
     }
 
-    /* ================= AI 提示词弹窗与纯文本复制 ================= */
+    // ========== 提示词弹窗 ==========
     function openPromptModal() {
-      document.getElementById('prompt-modal').classList.add('open');
+      document.getElementById('promptModal').classList.add('show');
     }
-
     function closePromptModal() {
-      document.getElementById('prompt-modal').classList.remove('open');
+      document.getElementById('promptModal').classList.remove('show');
     }
-
-    function closeModalOnBackdrop(e) {
-      if (e.target.id === 'prompt-modal') closePromptModal();
-    }
-
-    function copyPromptText(elementId) {
-      const text = document.getElementById(elementId).innerText;
-      const textarea = document.createElement('textarea');
-      textarea.value = text;
-      textarea.style.position = 'fixed';
-      textarea.style.left = '-9999px';
-      document.body.appendChild(textarea);
-      textarea.select();
+    async function copyPrompt(id) {
+      const text = document.getElementById(id).innerText;
       try {
-        document.execCommand('copy');
-        showToast('已复制 AI 指令，可直接发给其他 AI 使用');
+        await navigator.clipboard.writeText(text);
+        showToast('✅ 提示词已复制');
       } catch (e) {
-        showToast('复制失败，请手动选中复制');
+        showToast('请手动选中提示词复制');
       }
-      document.body.removeChild(textarea);
     }
 
-    /* ================= Toast 提示 ================= */
-    function showToast(message) {
-      const toast = document.getElementById('toast');
-      const msgEl = document.getElementById('toast-msg');
-      msgEl.textContent = message;
-      toast.classList.add('show');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('show');
-      }, 2800);
+    // ========== 示例 & 清空 & 本地草稿 ==========
+    function loadSample() {
+      fileStatus.classList.remove('show');
+      isLargeFileMode = false;
+      largeFileCard.classList.remove('show');
+      codeInput.style.display = 'block';
+
+      if (currentMode === 'html') {
+        codeInput.value = `<section style="padding:20px 16px;background:#f4f8fd;font-family:-apple-system,'PingFang SC',sans-serif;">
+  <section style="background:#ffffff;border-radius:10px;padding:22px 18px;box-shadow:0 4px 14px rgba(30,64,175,0.08);">
+    <p style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1d4ed8;text-align:center;">微排 Studio v2 示例推文</p>
+    <p style="margin:0 0 14px;font-size:14px;color:#475569;line-height:1.85;text-indent:2em;">现在你可以直接把桌面上的 .html 或 .md 文件拖进浏览器窗口，无需再手动打开文件复制代码。导入后右侧会立即渲染预览，点击右上角「一键复制到公众号」即可粘贴发布。</p>
+    <section style="background:#eff6ff;border-left:4px solid #3b82f6;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13.5px;color:#1e40af;">
+      💡 小技巧：勾选右侧预览区上方的「预览区直接改字」，可以直接在预览画面里修改错别字！
+    </section>
+  </section>
+</section>`;
+      } else {
+        codeInput.value = `# 微排 Studio v2 上手指南\n\n> 支持直接从桌面拖入 **.html** 或 **.md** 文件，自动识别模式并实时渲染。\n\n## 核心升级亮点\n\n- **全局拖拽上传**：从 Mac 访达或桌面直接拖进浏览器即可加载\n- **大文件防卡顿**：包含多张高清图片的 HTML 也能秒开预览\n- **预览区直接改字**：发现错别字不用改代码，点一下就能改\n\n![活动现场示范照片](占位)`;
+      }
+      renderPreview();
+      saveDraftSafe();
     }
+
+    function clearEditor() {
+      isLargeFileMode = false;
+      fullHtmlContent = '';
+      codeInput.value = '';
+      codeInput.style.display = 'block';
+      largeFileCard.classList.remove('show');
+      fileStatus.classList.remove('show');
+      renderPreview();
+      saveDraftSafe();
+      showToast('已清空内容');
+    }
+
+    function saveDraftSafe() {
+      try {
+        localStorage.setItem('weipai_v2_mode', currentMode);
+        if (!isLargeFileMode && codeInput.value.length < 300000) {
+          localStorage.setItem('weipai_v2_content', codeInput.value);
+        }
+      } catch (e) {
+        // 忽略超限错误
+      }
+    }
+
+    // 初始化恢复草稿
+    (function init() {
+      try {
+        const savedMode = localStorage.getItem('weipai_v2_mode');
+        const savedContent = localStorage.getItem('weipai_v2_content');
+        if (savedMode === 'md' || savedMode === 'html') {
+          setMode(savedMode, true);
+        }
+        if (savedContent) {
+          codeInput.value = savedContent;
+          renderPreview();
+        } else {
+          loadSample();
+        }
+      } catch (e) {
+        loadSample();
+      }
+    })();
   </script>
 </body>
 </html>
