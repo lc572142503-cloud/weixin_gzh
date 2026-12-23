@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>微排 Studio v3 · 微信公众号排版与一键导入助手</title>
+  <title>微排 Studio v4 · 微信公众号排版与一键导入助手</title>
   <style>
     :root {
       --bg: #f3f5f9;
@@ -555,12 +555,89 @@
       cursor: pointer;
       user-select: none;
     }
+
+    /* 预览区图片交互样式 */
+    .phone-content img {
+      cursor: pointer;
+      transition: outline 0.15s ease, filter 0.15s ease;
+    }
+
+    .phone-content img:hover {
+      outline: 2.5px solid #3b82f6;
+      outline-offset: 2px;
+      filter: brightness(0.96);
+    }
+
+    .phone-content img.img-selected {
+      outline: 3px solid #2563eb;
+      outline-offset: 2px;
+    }
+
+    /* 悬浮图片操作栏 */
+    .img-toolbar {
+      position: fixed;
+      z-index: 950;
+      background: #0f172a;
+      color: #ffffff;
+      padding: 6px 8px;
+      border-radius: 10px;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.28);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+    }
+
+    .img-toolbar.show {
+      display: flex;
+    }
+
+    .img-tb-btn {
+      border: none;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .img-tb-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .img-tb-btn.primary {
+      background: #2563eb;
+    }
+
+    .img-tb-btn.primary:hover {
+      background: #1d4ed8;
+    }
+
+    .img-tb-btn.danger:hover {
+      background: #dc2626;
+    }
   </style>
 </head>
 <body>
 
   <!-- 隐藏文件选择器 -->
   <input type="file" id="fileInput" accept=".html,.htm,.md,.markdown,.txt" style="display: none;" />
+  <input type="file" id="imgReplaceInput" accept="image/*" style="display: none;" />
+  <input type="file" id="imgInsertInput" accept="image/*" multiple style="display: none;" />
+
+  <!-- 悬浮图片操作栏 -->
+  <div class="img-toolbar" id="imgToolbar">
+    <button class="img-tb-btn primary" onclick="triggerReplaceSelectedImg()">🔄 替换本地图片</button>
+    <button class="img-tb-btn" onclick="triggerInsertAfterSelectedImg()">➕ 下方插图</button>
+    <button class="img-tb-btn danger" onclick="deleteSelectedImg()">🗑️ 删除</button>
+  </div>
 
   <!-- 全屏拖拽上传遮罩 -->
   <div class="global-drop-overlay" id="globalDropOverlay">
@@ -576,7 +653,7 @@
     <div class="brand">
       <div class="brand-logo">微</div>
       <span>微排 Studio</span>
-      <span class="brand-badge">v3.0 可调分屏版</span>
+      <span class="brand-badge">v4.0 图文直编版</span>
     </div>
 
     <div class="mode-switch">
@@ -673,6 +750,7 @@
           </label>
         </div>
         <div class="subbar-right">
+          <button class="btn btn-upload" style="padding: 4px 9px; font-size: 12px;" onclick="triggerInsertNewImg()">🖼️ 添加图片</button>
           <button class="btn" id="btnWidthToggle" style="padding: 4px 9px; font-size: 12px;" onclick="togglePreviewWidth()">切换宽屏</button>
         </div>
       </div>
@@ -803,7 +881,17 @@
 
       const files = e.dataTransfer && e.dataTransfer.files;
       if (files && files.length > 0) {
-        handleUploadedFile(files[0]);
+        const first = files[0];
+        if (first.type && first.type.startsWith('image/')) {
+          const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+          if (targetEl && targetEl.tagName === 'IMG' && previewArea.contains(targetEl)) {
+            replaceImgWithFile(targetEl, first);
+          } else {
+            insertImagesIntoPreview(Array.from(files).filter(f => f.type && f.type.startsWith('image/')), null);
+          }
+          return;
+        }
+        handleUploadedFile(first);
       }
     });
 
@@ -1102,7 +1190,7 @@
       if (currentMode === 'html') {
         codeInput.value = `<section style="padding:20px 16px;background:#f4f8fd;font-family:-apple-system,'PingFang SC',sans-serif;">
   <section style="background:#ffffff;border-radius:10px;padding:22px 18px;box-shadow:0 4px 14px rgba(30,64,175,0.08);">
-    <p style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1d4ed8;text-align:center;">微排 Studio v3 示例推文</p>
+    <p style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1d4ed8;text-align:center;">微排 Studio v4 示例推文</p>
     <p style="margin:0 0 14px;font-size:14px;color:#475569;line-height:1.85;text-indent:2em;">现在你可以直接把桌面上的 .html 或 .md 文件拖进浏览器窗口，无需再手动打开文件复制代码。导入后右侧会立即渲染预览，点击右上角「一键复制到公众号」即可粘贴发布。</p>
     <section style="background:#eff6ff;border-left:4px solid #3b82f6;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13.5px;color:#1e40af;">
       💡 小技巧：勾选右侧预览区上方的「预览区直接改字」，可以直接在预览画面里修改错别字！
@@ -1110,7 +1198,7 @@
   </section>
 </section>`;
       } else {
-        codeInput.value = `# 微排 Studio v3 上手指南\n\n> 支持直接从桌面拖入 **.html** 或 **.md** 文件，自动识别模式并实时渲染。\n\n## 核心升级亮点\n\n- **全局拖拽上传**：从 Mac 访达或桌面直接拖进浏览器即可加载\n- **大文件防卡顿**：包含多张高清图片的 HTML 也能秒开预览\n- **预览区直接改字**：发现错别字不用改代码，点一下就能改\n\n![活动现场示范照片](占位)`;
+        codeInput.value = `# 微排 Studio v4 上手指南\n\n> 支持直接从桌面拖入 **.html** 或 **.md** 文件，自动识别模式并实时渲染。\n\n## 核心升级亮点\n\n- **全局拖拽上传**：从 Mac 访达或桌面直接拖进浏览器即可加载\n- **大文件防卡顿**：包含多张高清图片的 HTML 也能秒开预览\n- **预览区直接改字**：发现错别字不用改代码，点一下就能改\n\n![活动现场示范照片](占位)`;
       }
       renderPreview();
       saveDraftSafe();
@@ -1200,6 +1288,223 @@
         } catch (e) {}
       });
     })();
+
+    // ========== 预览区本地图片替换 & 添加功能 ==========
+    const imgReplaceInput = document.getElementById('imgReplaceInput');
+    const imgInsertInput = document.getElementById('imgInsertInput');
+    const imgToolbar = document.getElementById('imgToolbar');
+    let selectedPreviewImg = null;
+    let insertAnchorImg = null;
+
+    // 压缩并转为 Base64（保持高清同时避免单张原图过大导致卡顿）
+    function fileToCompressedDataUrl(file, maxW = 900, quality = 0.85) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = reject;
+        reader.onload = (ev) => {
+          const rawUrl = ev.target.result;
+          // GIF 直接保留动图
+          if (file.type === 'image/gif') {
+            resolve(rawUrl);
+            return;
+          }
+          const img = new Image();
+          img.onerror = () => resolve(rawUrl);
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxW) {
+              h = Math.round(h * (maxW / w));
+              w = maxW;
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            const outType = file.type === 'image/png' ? 'image/png' : 'image/jpeg';
+            resolve(canvas.toDataURL(outType, quality));
+          };
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // 同步预览区改动回源码和状态
+    function syncPreviewBackToCode() {
+      // 清除临时选中 class 再保存，避免污染导出的 HTML
+      const clone = previewArea.cloneNode(true);
+      clone.querySelectorAll('img.img-selected').forEach(el => el.classList.remove('img-selected'));
+      const updatedHtml = clone.innerHTML;
+
+      setMode('html', true);
+      fullHtmlContent = updatedHtml;
+      if (updatedHtml.length > LARGE_FILE_THRESHOLD) {
+        isLargeFileMode = true;
+        codeInput.style.display = 'none';
+        largeFileCard.classList.add('show');
+      } else {
+        isLargeFileMode = false;
+        largeFileCard.classList.remove('show');
+        codeInput.style.display = 'block';
+        codeInput.value = updatedHtml;
+      }
+      saveDraftSafe();
+    }
+
+    function positionImgToolbar(imgEl) {
+      const rect = imgEl.getBoundingClientRect();
+      imgToolbar.classList.add('show');
+      const tbW = imgToolbar.offsetWidth || 250;
+      let left = rect.left + (rect.width - tbW) / 2;
+      left = Math.max(12, Math.min(window.innerWidth - tbW - 12, left));
+      let top = rect.top - 46;
+      if (top < 68) top = rect.top + 10;
+      imgToolbar.style.left = left + 'px';
+      imgToolbar.style.top = top + 'px';
+    }
+
+    function clearImgSelection() {
+      if (selectedPreviewImg) {
+        selectedPreviewImg.classList.remove('img-selected');
+        selectedPreviewImg = null;
+      }
+      imgToolbar.classList.remove('show');
+    }
+
+    // 点击预览区图片弹出操作栏
+    previewArea.addEventListener('click', (e) => {
+      const img = e.target.closest('img');
+      if (img && previewArea.contains(img)) {
+        e.stopPropagation();
+        if (selectedPreviewImg && selectedPreviewImg !== img) {
+          selectedPreviewImg.classList.remove('img-selected');
+        }
+        selectedPreviewImg = img;
+        img.classList.add('img-selected');
+        positionImgToolbar(img);
+      } else {
+        clearImgSelection();
+      }
+    });
+
+    // 点击页面其他位置或滚动时隐藏悬浮栏
+    document.addEventListener('click', (e) => {
+      if (!imgToolbar.contains(e.target) && !previewArea.contains(e.target)) {
+        clearImgSelection();
+      }
+    });
+    document.querySelector('.preview-stage').addEventListener('scroll', () => {
+      if (selectedPreviewImg) positionImgToolbar(selectedPreviewImg);
+    });
+
+    // 1. 替换选中图片
+    function triggerReplaceSelectedImg() {
+      if (!selectedPreviewImg) return;
+      imgReplaceInput.value = '';
+      imgReplaceInput.click();
+    }
+
+    async function replaceImgWithFile(imgEl, file) {
+      try {
+        const dataUrl = await fileToCompressedDataUrl(file);
+        imgEl.src = dataUrl;
+        imgEl.alt = file.name.replace(/\.[^.]+$/, '');
+        syncPreviewBackToCode();
+        clearImgSelection();
+        showToast('✅ 已替换为本地图片：' + file.name);
+      } catch (e) {
+        showToast('❌ 图片替换失败，请重试');
+      }
+    }
+
+    imgReplaceInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file && selectedPreviewImg) {
+        replaceImgWithFile(selectedPreviewImg, file);
+      }
+    });
+
+    // 2. 添加/插入新图片
+    function triggerInsertNewImg() {
+      insertAnchorImg = null;
+      imgInsertInput.value = '';
+      imgInsertInput.click();
+    }
+
+    function triggerInsertAfterSelectedImg() {
+      insertAnchorImg = selectedPreviewImg;
+      imgInsertInput.value = '';
+      imgInsertInput.click();
+    }
+
+    function createWechatPhotoCard(dataUrl, fileName) {
+      const cleanName = (fileName || '新增图片').replace(/\.[^.]+$/, '');
+      const wrapper = document.createElement('section');
+      wrapper.setAttribute('style', 'margin: 16px 0; padding: 5px; background-color: #ffffff; border: 1px solid #e2e8f0; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08); border-radius: 6px;');
+      wrapper.innerHTML = `<img src="${dataUrl}" alt="${escapeHtml(cleanName)}" style="width: 100%; height: auto; display: block; border-radius: 4px;" />`;
+      return wrapper;
+    }
+
+    async function insertImagesIntoPreview(files, anchorImg) {
+      if (!files || files.length === 0) return;
+      let lastInserted = null;
+
+      for (const file of files) {
+        const dataUrl = await fileToCompressedDataUrl(file);
+        const card = createWechatPhotoCard(dataUrl, file.name);
+
+        if (anchorImg && previewArea.contains(anchorImg)) {
+          // 找到当前图片的直接外层卡片容器，插在它后面
+          const parentBlock = anchorImg.closest('section') || anchorImg.parentElement;
+          if (parentBlock && parentBlock !== previewArea && parentBlock.parentElement) {
+            parentBlock.parentElement.insertBefore(card, parentBlock.nextSibling);
+          } else {
+            anchorImg.insertAdjacentElement('afterend', card);
+          }
+          anchorImg = card.querySelector('img');
+        } else {
+          // 优先插入到最外层文章容器内部末尾
+          const rootSection = previewArea.querySelector('section');
+          if (rootSection) {
+            rootSection.appendChild(card);
+          } else {
+            previewArea.appendChild(card);
+          }
+        }
+        lastInserted = card;
+      }
+
+      syncPreviewBackToCode();
+      clearImgSelection();
+      if (lastInserted) {
+        lastInserted.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      showToast(`✅ 已成功添加 ${files.length} 张本地图片`);
+    }
+
+    imgInsertInput.addEventListener('change', (e) => {
+      const files = e.target.files ? Array.from(e.target.files) : [];
+      if (files.length > 0) {
+        insertImagesIntoPreview(files, insertAnchorImg);
+      }
+    });
+
+    // 3. 删除选中图片
+    function deleteSelectedImg() {
+      if (!selectedPreviewImg) return;
+      const parentSection = selectedPreviewImg.closest('section');
+      // 如果外层 section 仅包含这一张图片（及可选图注），则整块移除
+      if (parentSection && parentSection !== previewArea && parentSection.querySelectorAll('img').length === 1 && parentSection.innerText.trim().length < 60) {
+        parentSection.remove();
+      } else {
+        selectedPreviewImg.remove();
+      }
+      clearImgSelection();
+      syncPreviewBackToCode();
+      showToast('🗑️ 已删除该图片');
+    }
   </script>
 </body>
 </html>
