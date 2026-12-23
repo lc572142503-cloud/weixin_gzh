@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>微排 Studio v2 · 微信公众号排版与一键导入助手</title>
+  <title>微排 Studio v3 · 微信公众号排版与一键导入助手</title>
   <style>
     :root {
       --bg: #f3f5f9;
@@ -156,25 +156,52 @@
     /* 主工作区 */
     .workspace {
       height: calc(100vh - 60px);
-      display: grid;
-      grid-template-columns: 1fr 480px;
-      gap: 0;
-    }
-
-    @media (max-width: 980px) {
-      .workspace {
-        grid-template-columns: 1fr 1fr;
-      }
+      display: flex;
+      overflow: hidden;
+      min-height: 0;
     }
 
     /* 左侧编辑区 */
     .editor-pane {
+      flex: 1;
       display: flex;
       flex-direction: column;
       background: var(--panel);
-      border-right: 1px solid var(--border);
-      min-width: 0;
+      min-width: 260px;
+      min-height: 0;
       height: 100%;
+      overflow: hidden;
+    }
+
+    /* 中间可拖拽分屏条 */
+    .resizer {
+      width: 6px;
+      background: #e2e8f0;
+      cursor: col-resize;
+      flex-shrink: 0;
+      position: relative;
+      transition: background 0.15s ease;
+      z-index: 10;
+    }
+
+    .resizer:hover, .resizer.dragging {
+      background: #3b82f6;
+    }
+
+    .resizer::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 2px;
+      height: 36px;
+      border-radius: 2px;
+      background: #94a3b8;
+    }
+
+    .resizer:hover::after, .resizer.dragging::after {
+      background: #ffffff;
     }
 
     .subbar {
@@ -331,17 +358,25 @@
 
     /* 右侧预览区 */
     .preview-pane {
+      width: 480px;
+      min-width: 340px;
+      max-width: 82vw;
+      flex-shrink: 0;
       display: flex;
       flex-direction: column;
       background: #eef2f7;
       height: 100%;
-      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
     }
 
     .preview-stage {
       flex: 1;
+      min-height: 0;
       overflow-y: auto;
-      padding: 20px 16px 36px;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      padding: 20px 16px 48px;
       display: flex;
       justify-content: center;
       align-items: flex-start;
@@ -541,7 +576,7 @@
     <div class="brand">
       <div class="brand-logo">微</div>
       <span>微排 Studio</span>
-      <span class="brand-badge">v2.0 拖拽上传版</span>
+      <span class="brand-badge">v3.0 可调分屏版</span>
     </div>
 
     <div class="mode-switch">
@@ -623,6 +658,9 @@
         </div>
       </div>
     </section>
+
+    <!-- 可拖拽分屏调节条 -->
+    <div class="resizer" id="paneResizer" title="左右拖动调整编辑区与预览区宽度"></div>
 
     <!-- 右侧预览区 -->
     <section class="preview-pane">
@@ -1064,7 +1102,7 @@
       if (currentMode === 'html') {
         codeInput.value = `<section style="padding:20px 16px;background:#f4f8fd;font-family:-apple-system,'PingFang SC',sans-serif;">
   <section style="background:#ffffff;border-radius:10px;padding:22px 18px;box-shadow:0 4px 14px rgba(30,64,175,0.08);">
-    <p style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1d4ed8;text-align:center;">微排 Studio v2 示例推文</p>
+    <p style="margin:0 0 10px;font-size:20px;font-weight:800;color:#1d4ed8;text-align:center;">微排 Studio v3 示例推文</p>
     <p style="margin:0 0 14px;font-size:14px;color:#475569;line-height:1.85;text-indent:2em;">现在你可以直接把桌面上的 .html 或 .md 文件拖进浏览器窗口，无需再手动打开文件复制代码。导入后右侧会立即渲染预览，点击右上角「一键复制到公众号」即可粘贴发布。</p>
     <section style="background:#eff6ff;border-left:4px solid #3b82f6;padding:10px 14px;border-radius:0 6px 6px 0;font-size:13.5px;color:#1e40af;">
       💡 小技巧：勾选右侧预览区上方的「预览区直接改字」，可以直接在预览画面里修改错别字！
@@ -1072,7 +1110,7 @@
   </section>
 </section>`;
       } else {
-        codeInput.value = `# 微排 Studio v2 上手指南\n\n> 支持直接从桌面拖入 **.html** 或 **.md** 文件，自动识别模式并实时渲染。\n\n## 核心升级亮点\n\n- **全局拖拽上传**：从 Mac 访达或桌面直接拖进浏览器即可加载\n- **大文件防卡顿**：包含多张高清图片的 HTML 也能秒开预览\n- **预览区直接改字**：发现错别字不用改代码，点一下就能改\n\n![活动现场示范照片](占位)`;
+        codeInput.value = `# 微排 Studio v3 上手指南\n\n> 支持直接从桌面拖入 **.html** 或 **.md** 文件，自动识别模式并实时渲染。\n\n## 核心升级亮点\n\n- **全局拖拽上传**：从 Mac 访达或桌面直接拖进浏览器即可加载\n- **大文件防卡顿**：包含多张高清图片的 HTML 也能秒开预览\n- **预览区直接改字**：发现错别字不用改代码，点一下就能改\n\n![活动现场示范照片](占位)`;
       }
       renderPreview();
       saveDraftSafe();
@@ -1118,6 +1156,49 @@
       } catch (e) {
         loadSample();
       }
+    })();
+
+    // ========== 左右分屏拖拽调整宽度 ==========
+    (function initResizer() {
+      const resizer = document.getElementById('paneResizer');
+      const previewPane = document.querySelector('.preview-pane');
+      let isDragging = false;
+
+      // 恢复上次保存的预览区宽度
+      try {
+        const savedWidth = localStorage.getItem('weipai_v3_preview_width');
+        if (savedWidth) {
+          previewPane.style.width = savedWidth + 'px';
+        }
+      } catch (e) {}
+
+      resizer.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        resizer.classList.add('dragging');
+        document.body.style.cursor = 'col-resize';
+        document.body.style.userSelect = 'none';
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const newWidth = window.innerWidth - e.clientX;
+        const minW = 340;
+        const maxW = Math.floor(window.innerWidth * 0.82);
+        const clamped = Math.max(minW, Math.min(maxW, newWidth));
+        previewPane.style.width = clamped + 'px';
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        resizer.classList.remove('dragging');
+        document.body.style.cursor = '';
+        document.body.style.userSelect = '';
+        try {
+          localStorage.setItem('weipai_v3_preview_width', parseInt(previewPane.style.width, 10));
+        } catch (e) {}
+      });
     })();
   </script>
 </body>
